@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark-theme">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>خِرَدیار هوشمند — پژوهش عمیق حقوقی، تحلیل هوشمند پرونده‌ها و نگارش حرفه‌ای اسناد قضایی</title>
+    <style>
+      html, body, #root {
+        margin: 0;
+        min-height: 100vh;
+        width: 100%;
+        background-color: #1e293b;
+        color: #f8fafc;
+        font-family: 'Vazirmatn', 'Roboto', system-ui, sans-serif;
+      }
+      html.light-theme, html.light-theme body, html.light-theme #root {
+        background-color: #f1f5f9;
+        color: #1e293b;
+      }
+    </style>
+    <script>
+      // Early cleanup for any lingering dev Service Worker from earlier sessions
+      (function() {
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(regs) {
+              var foundDevSw = false;
+              var promises = [];
+              for (var i = 0; i < regs.length; i++) {
+                var r = regs[i];
+                var url = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+                if (url.indexOf('dev-sw.js') !== -1) {
+                  foundDevSw = true;
+                  promises.push(r.unregister().catch(function() { return false; }));
+                }
+              }
+              if (foundDevSw) {
+                Promise.all(promises).then(function() {
+                  if ('caches' in window) {
+                    return window.caches.keys().then(function(keys) {
+                      return Promise.all(keys.map(function(k) {
+                        if (k === 'kheradyar-app-runtime-v1' || k.indexOf('workbox-precache') === 0) {
+                          return window.caches.delete(k).catch(function() { return false; });
+                        }
+                      }));
+                    });
+                  }
+                }).then(function() {
+                  try {
+                    if (!sessionStorage.getItem('kheradyar_devsw_healed_v2')) {
+                      sessionStorage.setItem('kheradyar_devsw_healed_v2', '1');
+                      window.location.reload();
+                    }
+                  } catch (_) {}
+                });
+              }
+            }).catch(function() {});
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <script>
+      // When HMR is disabled (per environment constraints), prevent Vite client from trying to connect to closed port 24678
+      (function() {
+        try {
+          var RealWebSocket = window.WebSocket;
+          if (RealWebSocket) {
+            var DummyWebSocket = function(url, protocols) {
+              if (typeof url === 'string' && (url.indexOf('24678') !== -1 || url.indexOf('token=') !== -1 || url.indexOf('@vite') !== -1)) {
+                return {
+                  url: url,
+                  readyState: 3,
+                  bufferedAmount: 0,
+                  protocol: '',
+                  extensions: '',
+                  binaryType: 'blob',
+                  send: function() {},
+                  close: function() {},
+                  addEventListener: function() {},
+                  removeEventListener: function() {},
+                  dispatchEvent: function() { return false; },
+                  onopen: null,
+                  onmessage: null,
+                  onerror: null,
+                  onclose: null
+                };
+              }
+              return new RealWebSocket(url, protocols);
+            };
+            DummyWebSocket.prototype = RealWebSocket.prototype;
+            DummyWebSocket.CONNECTING = 0;
+            DummyWebSocket.OPEN = 1;
+            DummyWebSocket.CLOSING = 2;
+            DummyWebSocket.CLOSED = 3;
+            window.WebSocket = DummyWebSocket;
+          }
+        } catch (_) {}
+
+        var isViteNotice = function(msg) {
+          if (!msg) return false;
+          var str = '';
+          try {
+            str = typeof msg === 'string' ? msg : (msg.message || msg.stack || JSON.stringify(msg) || '');
+          } catch (_) {
+            str = String(msg || '');
+          }
+          return str.indexOf('[vite]') !== -1 || str.indexOf('WebSocket') !== -1 || str.indexOf('ws://') !== -1 || str.indexOf('wss://') !== -1;
+        };
+
+        var origError = console.error;
+        var origWarn = console.warn;
+        var origDebug = console.debug;
+        var origLog = console.log;
+
+        console.error = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            if (isViteNotice(arguments[i])) return;
+          }
+          return origError.apply(console, arguments);
+        };
+        console.warn = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            if (isViteNotice(arguments[i])) return;
+          }
+          return origWarn.apply(console, arguments);
+        };
+        console.debug = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            if (isViteNotice(arguments[i])) return;
+          }
+          return origDebug.apply(console, arguments);
+        };
+        console.log = function() {
+          for (var i = 0; i < arguments.length; i++) {
+            if (isViteNotice(arguments[i])) return;
+          }
+          return origLog.apply(console, arguments);
+        };
+
+        window.addEventListener('error', function(e) {
+          if (isViteNotice(e.message) || (e.filename && e.filename.indexOf('@vite') !== -1)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(e) {
+          if (isViteNotice(e.reason)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+      })();
+    </script>
+    <meta name="theme-color" content="#1e293b" />
+    <meta name="description" content="خِرَدیار هوشمند — پژوهش عمیق حقوقی، تحلیل هوشمند پرونده‌ها و نگارش حرفه‌ای اسناد قضایی" />
+    <meta property="og:title" content="خِرَدیار هوشمند — پژوهش عمیق حقوقی، تحلیل هوشمند پرونده‌ها و نگارش حرفه‌ای اسناد قضایی" />
+    <meta property="og:description" content="KheradYar AI (Advanced Legal AI Consultant) - دستیار فوق‌تخصصی هوش مصنوعی حقوقی و قضایی" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KheradYar" />
+    <link rel="icon" type="image/jpeg" href="/kheradyar-logo.jpg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      window.__deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        window.__deferredInstallPrompt = e;
+      });
+    </script>
+    <script>
+      const safeReload = () => {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          const lastReload = parseInt(sessionStorage.getItem('last_err_reload') || '0', 10);
+          if (Date.now() - lastReload > 10000) {
+            sessionStorage.setItem('last_err_reload', Date.now().toString());
+            window.location.reload();
+          }
+        } catch (_) {}
+      };
+      window.addEventListener('vite:preloadError', () => safeReload());
+      window.addEventListener('error', (event) => {
+        if (event.message && event.message.includes('dynamically imported module')) {
+          safeReload();
+        }
+      });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Lalezar&family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Lalezar&family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+    <script>
+      (function() {
+        var shown = false;
+        var showBootFallback = function(errText) {
+          if (shown) return;
+          var rootEl = document.getElementById('root');
+          if (!rootEl || rootEl.childElementCount > 0) return;
+          shown = true;
+          var wrap = document.createElement('div');
+          wrap.setAttribute('style', 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0f172a;color:#f8fafc;font-family:Vazirmatn,system-ui,sans-serif;direction:rtl;');
+          var card = document.createElement('div');
+          card.setAttribute('style', 'max-width:480px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;box-shadow:0 20px 30px rgba(0,0,0,0.4);');
+          var h = document.createElement('h2');
+          h.setAttribute('style', 'margin:0 0 10px;color:#fbbf24;font-size:18px;font-weight:800;');
+          h.textContent = 'در حال همگام‌سازی و آماده‌سازی سامانه خِرَدیار';
+          var p = document.createElement('p');
+          p.setAttribute('style', 'margin:0 0 16px;color:#cbd5e1;font-size:13px;line-height:1.8;');
+          p.textContent = errText ? ('خطای بارگذاری اولیه: ' + errText) : 'بارگذاری ماژول‌های سامانه زمان‌بر شد. برای پاکسازی کش قدیمی و بارگذاری مجدد کلیک کنید.';
+          var btn = document.createElement('button');
+          btn.setAttribute('style', 'padding:10px 20px;border-radius:12px;border:none;background:#f59e0b;color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;');
+          btn.textContent = 'پاکسازی حافظه کش و بارگذاری مجدد';
+          btn.onclick = function() {
+            Promise.resolve().then(function() {
+              if ('serviceWorker' in navigator) {
+                return navigator.serviceWorker.getRegistrations().then(function(rs) {
+                  return Promise.all(rs.map(function(r) { return r.unregister(); }));
+                });
+              }
+            }).then(function() {
+              if ('caches' in window) {
+                return window.caches.keys().then(function(ks) {
+                  return Promise.all(ks.map(function(k) { return window.caches.delete(k); }));
+                });
+              }
+            }).finally(function() {
+              window.location.reload();
+            });
+          };
+          card.appendChild(h);
+          card.appendChild(p);
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          rootEl.appendChild(wrap);
+        };
+        window.addEventListener('error', function(ev) {
+          var rootEl = document.getElementById('root');
+          if (rootEl && rootEl.childElementCount === 0 && ev && ev.message && ev.message.indexOf('[vite]') === -1) {
+            setTimeout(function() { showBootFallback(ev.message); }, 1200);
+          }
+        });
+        setTimeout(function() {
+          var rootEl = document.getElementById('root');
+          if (rootEl && rootEl.childElementCount === 0) {
+            showBootFallback('');
+          }
+        }, 9000);
+      })();
+    </script>
+  </body>
+</html>

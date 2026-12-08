@@ -1,0 +1,31 @@
+# Nginx reverse proxy configuration for KheradYar AI Dedicated Server
+# Place inside /etc/nginx/sites-available/kheradyar and enable HTTPS with Certbot.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name your-domain.ir www.your-domain.ir;
+
+    # Allow large legal document & receipt uploads (up to 200MB)
+    client_max_body_size 200M;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+
+        # WebSocket support for Gemini Live Voice Courtroom (/api/live)
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+
+        # Extended timeouts for doctoral-level streaming & Live WebSockets
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_buffering off;
+    }
+}

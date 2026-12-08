@@ -1,0 +1,359 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized site administrator record",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "GuestTrial": {
+      "title": "GuestTrial",
+      "description": "Persistent user open-access profile and paid subscription record",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "registeredAt": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "plan": {
+          "type": "string",
+          "enum": [
+            "unsubscribed",
+            "trial_12h",
+            "monthly_1m",
+            "quarterly_3m",
+            "semiannual_6m",
+            "annual_12m"
+          ],
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "expired", "suspended"],
+          "maxLength": 16
+        },
+        "stopReason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "amountToman": {
+          "type": "number"
+        },
+        "deviceIds": {
+          "type": "array",
+          "description": "Bounded list of up to 2 registered device identifiers (max 1 laptop/desktop and 1 mobile)"
+        },
+        "approvedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "guestId",
+        "email",
+        "registeredAt",
+        "expiresAt",
+        "plan",
+        "status",
+        "deviceIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RenewalRequest": {
+      "title": "RenewalRequest",
+      "description": "Subscription renewal request with uploaded payment receipt awaiting manager approval",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "plan": {
+          "type": "string",
+          "enum": [
+            "monthly_1m",
+            "quarterly_3m",
+            "semiannual_6m",
+            "annual_12m"
+          ],
+          "maxLength": 32
+        },
+        "planLabelFa": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "durationDays": {
+          "type": "number"
+        },
+        "amountToman": {
+          "type": "number"
+        },
+        "receiptRef": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "receiptFileName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "receiptMimeType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "receiptDataUrl": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "auto_activated", "approved", "rejected", "suspended"],
+          "maxLength": 24
+        },
+        "autoActivated": {
+          "type": "boolean"
+        },
+        "verificationSummary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "stopReason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "approvedRenewalToken": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "approvedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "guestId",
+        "email",
+        "plan",
+        "planLabelFa",
+        "durationDays",
+        "amountToman",
+        "receiptFileName",
+        "receiptMimeType",
+        "receiptDataUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserStatusHistory": {
+      "title": "UserStatusHistory",
+      "description": "Immutable chronological audit log of a user's subscription, free trial, name, and status transitions",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "registered_free",
+            "device_test_activated",
+            "free_trial_activated",
+            "renewal_submitted",
+            "queued_advance_renewal",
+            "auto_activated",
+            "approved",
+            "suspended",
+            "rejected",
+            "expired",
+            "profile_updated"
+          ],
+          "maxLength": 32
+        },
+        "previousStatus": {
+          "type": "string",
+          "enum": ["none", "active", "expired", "suspended", "pending"],
+          "maxLength": 16
+        },
+        "newStatus": {
+          "type": "string",
+          "enum": ["active", "expired", "suspended", "pending", "rejected"],
+          "maxLength": 16
+        },
+        "previousPlan": {
+          "type": "string",
+          "enum": [
+            "none",
+            "unsubscribed",
+            "trial_12h",
+            "monthly_1m",
+            "quarterly_3m",
+            "semiannual_6m",
+            "annual_12m"
+          ],
+          "maxLength": 32
+        },
+        "newPlan": {
+          "type": "string",
+          "enum": [
+            "unsubscribed",
+            "trial_12h",
+            "monthly_1m",
+            "quarterly_3m",
+            "semiannual_6m",
+            "annual_12m"
+          ],
+          "maxLength": 32
+        },
+        "amountToman": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "changedBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "timestamp": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "guestId",
+        "ownerUid",
+        "email",
+        "eventType",
+        "previousStatus",
+        "newStatus",
+        "newPlan",
+        "timestamp",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized site administrator records"
+    },
+    "/guestTrials/{trialId}": {
+      "schema": { "$ref": "#/entities/GuestTrial" },
+      "description": "Guest 12-hour free device test and 1-month paid subscription records keyed by ownerUid or guestId"
+    },
+    "/guestTrials/{trialId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/UserStatusHistory" },
+      "description": "Immutable per-user status and subscription transition history accessible to site managers"
+    },
+    "/renewalRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RenewalRequest" },
+      "description": "Guest payment receipt uploads and instant manager approval state"
+    }
+  }
+}

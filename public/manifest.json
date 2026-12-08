@@ -1,0 +1,58 @@
+{
+  "id": "/",
+  "name": "KheradYar - Legal AI Assistant | خِرَدیار هوشمند",
+  "short_name": "KheradYar",
+  "description": "سامانه فوق‌تخصصی هوش مصنوعی تحلیل حقوقی، استدلال قضایی و دادرسی ماهوی خِرَدیار",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#1e293b",
+  "background_color": "#1e293b",
+  "lang": "fa",
+  "dir": "rtl",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "خِرَدیار پژوهش‌های حقوقی",
+      "short_name": "پژوهش حقوقی",
+      "description": "دستیار هوشمند برای تحلیل عمیق و تحقیقات تطبیقی",
+      "url": "/#legal-research",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "خِرَدیار تحلیل قضایی",
+      "short_name": "تحلیل قضایی",
+      "description": "سامانه هوشمند تحلیل پرونده و ارزیابی تخصصی دعاوی",
+      "url": "/#judicial-research",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": ["education", "business", "productivity", "utilities"]
+}

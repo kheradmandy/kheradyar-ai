@@ -1,0 +1,413 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything unless explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'saeid.kheradmandy@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(ownerUid) {
+      return isVerifiedEmail() && request.auth.uid == ownerUid;
+    }
+
+    function isValidEmailStr(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 254 &&
+        email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+    }
+
+    function isValidGuestPlan(plan) {
+      return plan in [
+        'unsubscribed',
+        'trial_12h',
+        'monthly_1m',
+        'quarterly_3m',
+        'semiannual_6m',
+        'annual_12m'
+      ];
+    }
+
+    function isValidRenewalPlanAndAmount(plan, amountToman, durationDays) {
+      return (
+        (plan == 'monthly_1m' && amountToman == 500000 && durationDays == 30) ||
+        (plan == 'quarterly_3m' && amountToman == 1400000 && durationDays == 90) ||
+        (plan == 'semiannual_6m' && amountToman == 2600000 && durationDays == 180) ||
+        (plan == 'annual_12m' && amountToman == 5000000 && durationDays == 365)
+      );
+    }
+
+    function isValidAdminUser(data) {
+      return data is map &&
+        data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidEmailStr(data.email) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGuestTrial(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerUid',
+          'guestId',
+          'email',
+          'registeredAt',
+          'expiresAt',
+          'plan',
+          'status',
+          'deviceIds',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'guestId',
+          'email',
+          'fullName',
+          'registeredAt',
+          'expiresAt',
+          'plan',
+          'status',
+          'stopReason',
+          'amountToman',
+          'deviceIds',
+          'approvedByEmail',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.guestId) &&
+        isValidEmailStr(data.email) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 120)) &&
+        data.registeredAt is number &&
+        data.registeredAt > 0 &&
+        data.expiresAt is number &&
+        data.expiresAt >= data.registeredAt &&
+        isValidGuestPlan(data.plan) &&
+        data.status in ['active', 'expired', 'suspended'] &&
+        (!('stopReason' in data) || (data.stopReason is string && data.stopReason.size() <= 500)) &&
+        (!('amountToman' in data) || (data.amountToman is number && data.amountToman >= 0 && data.amountToman <= 100000000)) &&
+        data.deviceIds is list &&
+        data.deviceIds.size() <= 2 &&
+        (data.deviceIds.size() == 0 || (data.deviceIds[0] is string && data.deviceIds[0].size() <= 128)) &&
+        (data.deviceIds.size() < 2 || (data.deviceIds[1] is string && data.deviceIds[1].size() <= 128)) &&
+        (!('approvedByEmail' in data) || isValidEmailStr(data.approvedByEmail)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRenewalRequest(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'ownerUid',
+          'guestId',
+          'email',
+          'plan',
+          'planLabelFa',
+          'durationDays',
+          'amountToman',
+          'receiptFileName',
+          'receiptMimeType',
+          'receiptDataUrl',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'guestId',
+          'email',
+          'fullName',
+          'plan',
+          'planLabelFa',
+          'durationDays',
+          'amountToman',
+          'receiptRef',
+          'receiptFileName',
+          'receiptMimeType',
+          'receiptDataUrl',
+          'note',
+          'status',
+          'autoActivated',
+          'verificationSummary',
+          'stopReason',
+          'approvedRenewalToken',
+          'approvedByEmail',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.guestId) &&
+        isValidEmailStr(data.email) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 120)) &&
+        data.planLabelFa is string &&
+        data.planLabelFa.size() >= 2 &&
+        data.planLabelFa.size() <= 80 &&
+        data.durationDays is number &&
+        data.amountToman is number &&
+        isValidRenewalPlanAndAmount(data.plan, data.amountToman, data.durationDays) &&
+        (!('receiptRef' in data) || (data.receiptRef is string && data.receiptRef.size() <= 120)) &&
+        data.receiptFileName is string &&
+        data.receiptFileName.size() >= 1 &&
+        data.receiptFileName.size() <= 180 &&
+        data.receiptMimeType is string &&
+        data.receiptMimeType.size() >= 3 &&
+        data.receiptMimeType.size() <= 80 &&
+        data.receiptDataUrl is string &&
+        data.receiptDataUrl.size() >= 10 &&
+        data.receiptDataUrl.size() <= 400000 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        data.status in ['pending', 'auto_activated', 'approved', 'rejected', 'suspended'] &&
+        (!('autoActivated' in data) || data.autoActivated is bool) &&
+        (!('verificationSummary' in data) || (data.verificationSummary is string && data.verificationSummary.size() <= 500)) &&
+        (!('stopReason' in data) || (data.stopReason is string && data.stopReason.size() <= 500)) &&
+        (!('approvedRenewalToken' in data) || (data.approvedRenewalToken is string && data.approvedRenewalToken.size() <= 2048)) &&
+        (!('approvedByEmail' in data) || isValidEmailStr(data.approvedByEmail)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserStatusHistory(data) {
+      return data is map &&
+        data.keys().hasAll([
+          'id',
+          'guestId',
+          'ownerUid',
+          'email',
+          'eventType',
+          'previousStatus',
+          'newStatus',
+          'newPlan',
+          'timestamp',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'guestId',
+          'ownerUid',
+          'email',
+          'fullName',
+          'eventType',
+          'previousStatus',
+          'newStatus',
+          'previousPlan',
+          'newPlan',
+          'amountToman',
+          'expiresAt',
+          'note',
+          'changedBy',
+          'timestamp',
+          'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.guestId) &&
+        isValidId(data.ownerUid) &&
+        isValidEmailStr(data.email) &&
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 120)) &&
+        data.eventType in [
+          'registered_free',
+          'device_test_activated',
+          'free_trial_activated',
+          'renewal_submitted',
+          'queued_advance_renewal',
+          'auto_activated',
+          'approved',
+          'suspended',
+          'rejected',
+          'expired',
+          'profile_updated'
+        ] &&
+        data.previousStatus in ['none', 'active', 'expired', 'suspended', 'pending'] &&
+        data.newStatus in ['active', 'expired', 'suspended', 'pending', 'rejected'] &&
+        (!('previousPlan' in data) || data.previousPlan == 'none' || isValidGuestPlan(data.previousPlan)) &&
+        isValidGuestPlan(data.newPlan) &&
+        (!('amountToman' in data) || (data.amountToman is number && data.amountToman >= 0 && data.amountToman <= 100000000)) &&
+        (!('expiresAt' in data) || (data.expiresAt is number && data.expiresAt >= 0)) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+        (!('changedBy' in data) || (data.changedBy is string && data.changedBy.size() <= 254)) &&
+        data.timestamp is number &&
+        data.timestamp > 0 &&
+        data.createdAt is timestamp;
+    }
+
+    // Minimal connection check document (contains zero PII)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /guestTrials/{trialId} {
+      allow get: if isValidId(trialId) && isVerifiedEmail() && (
+        isAdmin() ||
+        trialId == request.auth.uid ||
+        (resource != null && (existing().ownerUid == request.auth.uid || existing().email == request.auth.token.email))
+      );
+      allow list: if isVerifiedEmail() && (
+        isAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.email == request.auth.token.email
+      );
+      allow create: if isValidId(trialId) &&
+        isVerifiedEmail() &&
+        isValidGuestTrial(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            trialId == request.auth.uid &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().email == request.auth.token.email &&
+            incoming().plan == 'unsubscribed' &&
+            incoming().status == 'expired' &&
+            incoming().deviceIds.size() <= 1 &&
+            !('approvedByEmail' in incoming()) &&
+            !('amountToman' in incoming()) &&
+            incoming().expiresAt == incoming().registeredAt
+          )
+        );
+      allow update: if isValidId(trialId) &&
+        isVerifiedEmail() &&
+        isValidGuestTrial(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().guestId == existing().guestId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().registeredAt == existing().registeredAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['deviceIds', 'fullName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(trialId) && isAdmin();
+
+      match /history/{historyId} {
+        allow get: if isValidId(trialId) && isValidId(historyId) && isVerifiedEmail() && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/guestTrials/$(trialId)) &&
+            get(/databases/$(database)/documents/guestTrials/$(trialId)).data.ownerUid == request.auth.uid
+          )
+        );
+        allow list: if isValidId(trialId) && isVerifiedEmail() && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/guestTrials/$(trialId)) &&
+            get(/databases/$(database)/documents/guestTrials/$(trialId)).data.ownerUid == request.auth.uid
+          )
+        );
+        allow create: if isValidId(trialId) &&
+          isValidId(historyId) &&
+          isVerifiedEmail() &&
+          exists(/databases/$(database)/documents/guestTrials/$(trialId)) &&
+          isValidUserStatusHistory(incoming()) &&
+          incoming().id == historyId &&
+          incoming().createdAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              get(/databases/$(database)/documents/guestTrials/$(trialId)).data.ownerUid == request.auth.uid &&
+              incoming().ownerUid == request.auth.uid &&
+              incoming().email == request.auth.token.email &&
+              incoming().eventType in ['registered_free', 'renewal_submitted', 'queued_advance_renewal']
+            )
+          );
+        allow update: if false;
+        allow delete: if isValidId(trialId) && isValidId(historyId) && isAdmin();
+      }
+    }
+
+    match /renewalRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedEmail() && (
+        isAdmin() ||
+        (resource != null && (existing().ownerUid == request.auth.uid || existing().email == request.auth.token.email))
+      );
+      allow list: if isVerifiedEmail() && (
+        isAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.email == request.auth.token.email
+      );
+      allow create: if isValidId(requestId) &&
+        isVerifiedEmail() &&
+        isValidRenewalRequest(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().ownerUid == request.auth.uid &&
+            incoming().email == request.auth.token.email &&
+            incoming().status == 'pending' &&
+            !('approvedRenewalToken' in incoming()) &&
+            !('approvedByEmail' in incoming())
+          )
+        );
+      allow update: if isValidId(requestId) &&
+        isAdmin() &&
+        isValidRenewalRequest(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().guestId == existing().guestId &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'autoActivated',
+          'stopReason',
+          'verificationSummary',
+          'approvedRenewalToken',
+          'approvedByEmail',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}
